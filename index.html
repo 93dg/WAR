@@ -111,7 +111,7 @@ html,body{overscroll-behavior:none}html.sa{min-height:calc(100% + env(safe-area-
 </style>
 </head>
 <body>
-<header><h1>Aristóteles <span>·</span> filosofía para las noches</h1><span id="version">V1.38</span></header>
+<header><h1>Aristóteles <span>·</span> filosofía para las noches</h1><span id="version">V1.39</span></header>
 <main>
   <section id="acceso" hidden>
     <h2>Acceso</h2>
@@ -141,7 +141,7 @@ var URL='https://qtnqupcfgooazjzkpmtx.supabase.co';
 var KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF0bnF1cGNmZ29vYXpqemtwbXR4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg3Njc5MTMsImV4cCI6MjEwNDM0MzkxM30.Hty-9YdAoscBBi4Ic3nCrY1aZEWU4pIkx3jMNNXhWOw';
 var $=function(id){return document.getElementById(id)};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
-var sb=null,D={},vista='control',sel=null;
+var sb=null,D={},vista='serie',sel=null;
 try{sb=window.supabase.createClient(URL,KEY)}catch(e){}
 
 function duracion(txt,cfg){
@@ -157,7 +157,7 @@ function mostrarAcceso(msg){$('acceso').hidden=false;$('app').hidden=true;$('men
 function mostrarApp(){$('acceso').hidden=true;$('app').hidden=false;$('menu').hidden=false;$('act').hidden=false}
 
 async function cargar(){
-  try{var g=JSON.parse(sessionStorage.getItem('war-vista')||'null');if(g){vista=g.v||vista;sel=g.s||null;sessionStorage.removeItem('war-vista')}}catch(e){}
+  try{var g=JSON.parse(sessionStorage.getItem('war-vista')||'null');if(g){vista=(g.v==='sistema')?'sistema':'serie';sel=g.s||null;sessionStorage.removeItem('war-vista')}}catch(e){}
   var r=await sb.from('war_docs').select('coleccion,id,datos').not('coleccion','in','(textos,versiones)');
   if(r.error){mostrarAcceso('No se pudieron leer los datos: '+r.error.message);return}
   D={};r.data.forEach(function(x){(D[x.coleccion]=D[x.coleccion]||[]).push(Object.assign({id:x.id},x.datos))});
@@ -168,44 +168,48 @@ function ordenar(a,k){return (a||[]).slice().sort(function(x,y){return (x[k||'or
 function nombreObra(id){var o=(D.obras||[]).filter(function(x){return x.id===id})[0];return o?o.nombre:''}
 
 function menu(){
-  var items=[['control','Control'],['episodios','Episodios'],['biblioteca','Biblioteca']];
+  var items=[['serie','Serie Aristóteles']];
   $('menu').innerHTML=items.map(function(i){return '<button type="button" data-v="'+i[0]+'" class="'+(vista===i[0]?'on':'')+'">'+i[1]+'</button>'}).join('')+'<button type="button" data-mas="1" class="'+(vista==='sistema'?'on':'')+'">Más</button>';
   $('mas').innerHTML=[['sistema','Sistema']].map(function(i){return '<button type="button" data-v="'+i[0]+'" class="'+(vista===i[0]?'on':'')+'">'+i[1]+'</button>'}).join('');
 }
 
-function vEpisodios(){
+function vSerie(){
   var h='';
   if(sel){
     var e=(D.episodios||[]).filter(function(x){return x.id===sel})[0];
-    if(!e){sel=null;return vEpisodios()}
+    if(!e){sel=null;return vSerie()}
     var cfg=(D.config||[])[0],d=duracion(e.script||'',cfg);
-    h+='<div class="fila" style="margin-top:0"><button type="button" data-volver="1">Volver a los episodios</button></div>';
+    h+='<div class="fila" style="margin-top:0"><button type="button" data-volver="1">Volver a la serie</button></div>';
     h+='<h2 style="margin-top:1rem">'+esc(e.titulo)+'</h2><p class="mut">'+esc(nombreObra(e.obraId))+' · '+esc(e.status||'')+'</p>';
     h+='<div class="cifras"><div><b>'+d.min.toFixed(1).replace('.',',')+' min</b><span class="mut peq">Duración estimada</span></div><div><b>'+d.palabras+'</b><span class="mut peq">Palabras</span></div></div>';
+    h+=verificado(e);
     h+='<div id="origen"></div><div id="suno"></div><h3>Idea</h3><p>'+esc(e.idea)+'</p><h3>Pregunta</h3><p>'+esc(e.pregunta)+'</p>';
     h+='<h3>Guion</h3><div id="guion-box"><div class="guion">'+(e.script||'').split(/\n\s*\n/).map(function(p){
       return '<p>'+esc(p).replace(/\[pausa(?:\s+(\d+))?\]/g,function(m,n){return ' <span class="pausa">pausa '+(n||3)+' s</span>'})+'</p>'}).join('')+'</div><div class="fila"><button type="button" data-edg="1">Editar guion</button></div></div>';
     h+='<h3>Para practicar</h3><p>'+esc(e.practica)+'</p>';
     h+='<h3>Frase final</h3><p>'+esc(e.fraseFinal)+'</p>';
   }else{
-    h+='<h2>Episodios</h2>';
+    var U=window.WARUI;
+    h+='<h2>Serie Aristóteles</h2>';
+    h+=U.grupo('serie','estrategia','Estrategia','',estrategia(),false);
+    h+='<div id="s-libros"></div>';
     var eps=ordenar(D.episodios);
     var grupos=[],idx={};
     eps.forEach(function(e){var c=window.WARLIBROS?window.WARLIBROS.clasificar(e):{libro:'Sin libro',linea:''};if(idx[c.libro]===undefined){idx[c.libro]=grupos.length;grupos.push({n:c.libro,l:[]})}grupos[idx[c.libro]].l.push([e,c])});
-    h+=eps.length?grupos.map(function(g){return '<h3>'+esc(g.n)+'</h3>'+g.l.map(function(x){var e=x[0],d=duracion(e.script||'',(D.config||[])[0]);return '<button type="button" class="tarjeta" data-ep="'+esc(e.id)+'"><b>'+esc(e.titulo)+'</b><span class="mut peq">'+esc(e.status||'')+' · '+d.min.toFixed(0)+' min</span>'+(x[1].linea?'<span class="mut peq">'+esc(x[1].linea)+'</span>':'')+'</button>'}).join('')}).join(''):'<p class="mut">Todavía no hay episodios.</p>';
+    var lista=eps.length?grupos.map(function(g){return '<h3>'+esc(g.n)+'</h3>'+g.l.map(function(x){var e=x[0],d=duracion(e.script||'',(D.config||[])[0]);return '<button type="button" class="tarjeta" data-ep="'+esc(e.id)+'"><b>'+esc(e.titulo)+'</b><span class="mut peq">'+esc(e.status||'')+' · '+d.min.toFixed(0)+' min</span>'+(x[1].linea?'<span class="mut peq">'+esc(x[1].linea)+'</span>':'')+'</button>'}).join('')}).join(''):'<p class="mut">Todavía no hay episodios.</p>';
+    h+=U.grupo('serie','episodios','Episodios',eps.length+(eps.length===1?' episodio':' episodios'),lista,true);
   }
   $('vista').innerHTML=h;
+  if(!sel&&window.WARLIBROS)window.WARLIBROS.biblioteca($('s-libros'));
   if(sel&&window.WARSUNO)window.WARSUNO.bloque((D.episodios||[]).filter(function(x){return x.id===sel})[0],$('suno'));
   if(sel&&window.WARLIBROS)window.WARLIBROS.origen((D.episodios||[]).filter(function(x){return x.id===sel})[0],$('origen'));
 }
 function pintar(){
   menu();window.scrollTo(0,0);
   var el=$('vista');el.onclick=null;el.onchange=null;
-  if(vista==='control'&&window.WARCONTROL){el.innerHTML='';window.WARCONTROL.control(el)}
-  else if(vista==='episodios')vEpisodios();
-  else if(vista==='biblioteca'&&window.WARLIBROS){el.innerHTML='';window.WARLIBROS.biblioteca(el)}
+  if(vista==='serie')vSerie();
   else if(vista==='sistema'&&window.WARSISTEMA){el.innerHTML='';window.WARSISTEMA.sistema(el)}
-  else{vista='control';pintar()}
+  else{vista='serie';pintar()}
 }
 
 document.addEventListener('click',function(ev){
@@ -217,7 +221,50 @@ document.addEventListener('click',function(ev){
   else if(t.dataset.edg){editarGuion()}
   else if(t.dataset.edgc){pintar()}
   else if(t.dataset.edgs){guardarGuion(t)}
+  else if(t.dataset.vf){alternarVerif(t.dataset.vf)}
+  else if(t.dataset.est){editarEstrategia()}
+  else if(t.dataset.estc){pintar()}
+  else if(t.dataset.ests){guardarEstrategia(t)}
 });
+var PASOS=[['guion','Guion terminado'],['tramo','Tramo del libro marcado'],['voz','Voz generada en Suno'],['musica','Música añadida'],['revision','Revisado completo'],['youtube','Subido a YouTube']];
+function hecho(e,p){return p==='tramo'?!!(e.fuentes&&e.fuentes.length):!!(e.verif&&e.verif[p])}
+/* Verificado del episodio: "Tramo marcado" sale solo de los datos; el resto lo marca el usuario. */
+function verificado(e){
+  var U=window.WARUI,n=PASOS.filter(function(p){return hecho(e,p[0])}).length;
+  return U.grupo('episodio','verificado','Verificado',n+' de '+PASOS.length,PASOS.map(function(p){
+    var ok=hecho(e,p[0]);
+    return U.fila(p[1],ok?'Hecho':'Pendiente',p[0]==='tramo'?'':U.accion(ok?'Quitar':'Marcar','data-vf="'+p[0]+'"'),ok?'':'venc');
+  }).join(''),true);
+}
+async function alternarVerif(p){
+  var e=epSel();if(!e)return;
+  var v=Object.assign({},e.verif||{});v[p]=!v[p];
+  var todo=PASOS.every(function(q){return q[0]==='tramo'?hecho(e,'tramo'):!!v[q[0]]});
+  var st=todo?'Listo':(e.status==='Listo'?'Borrador':e.status);
+  var d=Object.assign({},e,{verif:v,status:st,updatedAt:Date.now()});delete d.id;
+  var r=await sb.from('war_docs').upsert({coleccion:'episodios',id:e.id,datos:d,actualizado:new Date().toISOString()});
+  if(r.error){alert('No se pudo guardar: '+r.error.message);return}
+  e.verif=v;e.status=st;pintar();
+}
+function estr(){return (D.estrategia||[]).filter(function(x){return x.id==='serie'})[0]||{id:'serie',texto:''}}
+function estrategia(){
+  var t=estr().texto||'';
+  return '<div id="est-box"><div class="guion">'+t.split(/\n\s*\n/).filter(Boolean).map(function(p){return '<p>'+esc(p)+'</p>'}).join('')+'</div><div class="fila"><button type="button" data-est="1">Editar estrategia</button></div></div>';
+}
+function editarEstrategia(){
+  $('est-box').innerHTML='<textarea id="est-t" rows="14">'+esc(estr().texto||'')+'</textarea><p id="est-av" class="mut peq"></p><div class="fila"><button type="button" data-ests="1">Guardar</button><button type="button" data-estc="1">Cancelar</button></div>';
+  $('est-t').focus();
+}
+async function guardarEstrategia(b){
+  var av=$('est-av');b.disabled=true;av.textContent='Guardando…';
+  try{
+    var texto=$('est-t').value;
+    var r=await sb.from('war_docs').upsert({coleccion:'estrategia',id:'serie',datos:{texto:texto},actualizado:new Date().toISOString()});
+    if(r.error)throw new Error(r.error.message);
+    var L=D.estrategia=D.estrategia||[];var x=L.filter(function(q){return q.id==='serie'})[0];if(x)x.texto=texto;else L.push({id:'serie',texto:texto});
+    pintar();
+  }catch(x){b.disabled=false;av.textContent='No se pudo guardar: '+x.message}
+}
 function epSel(){return (D.episodios||[]).filter(function(x){return x.id===sel})[0]}
 /* Editar el guion en la propia ficha: antes de guardar se deja copia en versiones. */
 function editarGuion(){
@@ -258,14 +305,13 @@ document.addEventListener('DOMContentLoaded',async function(){
 });
 })();
 </script>
-<script src="js/ui.js?v=1.38"></script>
-<script src="js/libros_nucleo.js?v=1.38"></script>
-<script src="js/libros.js?v=1.38"></script>
-<script src="js/prompts.js?v=1.38"></script>
-<script src="js/suno.js?v=1.38"></script>
-<script src="js/control.js?v=1.38"></script>
-<script src="js/sistema.js?v=1.38"></script>
-<script src="js/reportes.js?v=1.38"></script>
-<script src="js/asistente.js?v=1.38"></script>
+<script src="js/ui.js?v=1.39"></script>
+<script src="js/libros_nucleo.js?v=1.39"></script>
+<script src="js/libros.js?v=1.39"></script>
+<script src="js/prompts.js?v=1.39"></script>
+<script src="js/suno.js?v=1.39"></script>
+<script src="js/sistema.js?v=1.39"></script>
+<script src="js/reportes.js?v=1.39"></script>
+<script src="js/asistente.js?v=1.39"></script>
 </body>
 </html>
