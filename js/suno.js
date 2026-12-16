@@ -27,12 +27,15 @@
     if (th) pr = pr.map(conTheta);
     var ps = partes(pr, MAX);
     var total = ps.reduce(function (a, p) { return a + p.length; }, 0);
-    var P = window.WARPROMPTS, h = U.filtro('episodio', 'theta', 'Pronunciación', [['si', 'Con θ'], ['no', 'Normal']], 'si') + (P ? P.html() : '');
+    var P = window.WARPROMPTS, np = ((W.datos().prompts || []).filter(function (p) { return p.tipo !== 'ajustes'; })).length;
+    var h = U.filtro('episodio', 'theta', 'Pronunciación', [['si', 'Con θ'], ['no', 'Normal']], 'si');
     h += ps.map(function (p, i) {
       return '<details class="sub"><summary class="fil-r"><span class="t">' + esc(ps.length > 1 ? 'Parte ' + (i + 1) + ' de ' + ps.length : 'Texto completo') + '</span><span class="d">' + esc(miles(p.length) + ' car.') + '</span>' +
         U.accion('Copiar', 'data-suno="' + i + '"') + '</summary><div class="cuerpo">' + esc(p) + '</div></details>';
     }).join('');
-    host.innerHTML = U.grupo('episodio', 'suno', 'Suno', miles(total) + ' car.', h, true);
+    /* Dos apartados distintos: los estilos (prompts, antiestilo, configuración) y el texto que se pega en Suno. */
+    host.innerHTML = (P ? U.grupo('episodio', 'suno-estilos', 'Estilos de Suno', np + (np === 1 ? ' prompt' : ' prompts'), P.html(), false) : '') +
+      U.grupo('episodio', 'suno-texto', 'Texto para Suno', miles(total) + ' car.', h, true);
     host.__partes = ps;
   }
 
