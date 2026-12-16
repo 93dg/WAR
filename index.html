@@ -113,7 +113,7 @@ html,body{overscroll-behavior:none}html.sa{min-height:calc(100% + env(safe-area-
 </style>
 </head>
 <body>
-<header><h1>Aristóteles <span>·</span> filosofía para las noches</h1><span id="version">V1.43</span></header>
+<header><h1>Aristóteles <span>·</span> filosofía para las noches</h1><span id="version">V1.44</span></header>
 <main>
   <section id="acceso" hidden>
     <h2>Acceso</h2>
@@ -159,10 +159,12 @@ function mostrarAcceso(msg){$('acceso').hidden=false;$('app').hidden=true;$('men
 function mostrarApp(){$('acceso').hidden=true;$('app').hidden=false;$('menu').hidden=false;$('act').hidden=false}
 
 async function cargar(){
-  try{var g=JSON.parse(sessionStorage.getItem('war-vista')||'null');if(g){vista=(g.v==='sistema')?'sistema':'proyectos';sel=g.s||null;proy=g.p||(sel?'aristoteles':null);sessionStorage.removeItem('war-vista')}}catch(e){}
+  var hayG=false;
+  try{var g=JSON.parse(sessionStorage.getItem('war-vista')||'null');if(g){hayG=true;vista=(g.v==='sistema')?'sistema':'proyectos';sel=g.s||null;proy=g.p||(sel?'aristoteles':null);sessionStorage.removeItem('war-vista')}}catch(e){}
   var r=await sb.from('war_docs').select('coleccion,id,datos').not('coleccion','in','(textos,versiones)');
   if(r.error){mostrarAcceso('No se pudieron leer los datos: '+r.error.message);return}
   D={};r.data.forEach(function(x){(D[x.coleccion]=D[x.coleccion]||[]).push(Object.assign({id:x.id},x.datos))});
+  if(!hayG&&window.WARUI){var u=window.WARUI.get('app','ubic',null);if(u){vista=u.v==='sistema'?'sistema':'proyectos';proy=u.p||null;sel=u.s||null}}
   mostrarApp();pintar();comprobarVersion();
 }
 
@@ -215,6 +217,7 @@ function vSerie(){
 }
 function pintar(){
   menu();window.scrollTo(0,0);
+  if(window.WARUI)window.WARUI.set('app','ubic',{v:vista,p:proy,s:sel});
   var el=$('vista');el.onclick=null;el.onchange=null;
   if(vista==='proyectos')vProyectos();
   else if(vista==='sistema'&&window.WARSISTEMA){el.innerHTML='';window.WARSISTEMA.sistema(el)}
@@ -317,13 +320,13 @@ document.addEventListener('DOMContentLoaded',async function(){
 });
 })();
 </script>
-<script src="js/ui.js?v=1.43"></script>
-<script src="js/libros_nucleo.js?v=1.43"></script>
-<script src="js/libros.js?v=1.43"></script>
-<script src="js/prompts.js?v=1.43"></script>
-<script src="js/suno.js?v=1.43"></script>
-<script src="js/sistema.js?v=1.43"></script>
-<script src="js/reportes.js?v=1.43"></script>
-<script src="js/asistente.js?v=1.43"></script>
+<script src="js/ui.js?v=1.44"></script>
+<script src="js/libros_nucleo.js?v=1.44"></script>
+<script src="js/libros.js?v=1.44"></script>
+<script src="js/prompts.js?v=1.44"></script>
+<script src="js/suno.js?v=1.44"></script>
+<script src="js/sistema.js?v=1.44"></script>
+<script src="js/reportes.js?v=1.44"></script>
+<script src="js/asistente.js?v=1.44"></script>
 </body>
 </html>

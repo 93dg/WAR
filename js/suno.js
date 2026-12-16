@@ -29,8 +29,9 @@
     var total = ps.reduce(function (a, p) { return a + p.length; }, 0);
     var P = window.WARPROMPTS, np = ((W.datos().prompts || []).filter(function (p) { return p.tipo !== 'ajustes'; })).length;
     var h = U.filtro('episodio', 'theta', 'Pronunciación', [['si', 'Con θ'], ['no', 'Normal']], 'si');
+    if (ps.length > 1) h += U.fila('Completo', miles(total) + ' car.', U.accion('Copiar', 'data-suno="todo"'));
     h += ps.map(function (p, i) {
-      return '<details class="sub"><summary class="fil-r"><span class="t">' + esc(ps.length > 1 ? 'Parte ' + (i + 1) + ' de ' + ps.length : 'Texto completo') + '</span><span class="d">' + esc(miles(p.length) + ' car.') + '</span>' +
+      return '<details class="sub"><summary class="fil-r"><span class="t">' + esc(ps.length > 1 ? 'Parte ' + (i + 1) + ' de ' + ps.length : 'Completo') + '</span><span class="d">' + esc(miles(p.length) + ' car.') + '</span>' +
         U.accion('Copiar', 'data-suno="' + i + '"') + '</summary><div class="cuerpo">' + esc(p) + '</div></details>';
     }).join('');
     /* Dos apartados distintos: los estilos (prompts, antiestilo, configuración) y el texto que se pega en Suno. */
@@ -51,7 +52,7 @@
   document.addEventListener('click', function (ev) {
     var b = ev.target.closest('button'); if (!b || !host || !host.contains(b)) return;
     if (b.dataset.filv === 'episodio.theta') { ev.preventDefault(); ev.stopPropagation(); U.set('episodio', 'theta', b.dataset.v2); pintar(); return; }
-    if (b.dataset.suno != null) { ev.preventDefault(); ev.stopPropagation(); copiar(host.__partes[+b.dataset.suno], b); return; }
+    if (b.dataset.suno != null) { ev.preventDefault(); ev.stopPropagation(); copiar(b.dataset.suno === 'todo' ? host.__partes.join('\n\n') : host.__partes[+b.dataset.suno], b); return; }
   }, true);
 
   window.WARSUNO = { conTheta: conTheta, bloque: function (e, el) { actual = e; host = el; if (window.WARPROMPTS) { window.WARPROMPTS.reiniciar(); window.WARPROMPTS.alRepintar(pintar); } pintar(); } };
