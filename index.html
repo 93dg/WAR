@@ -111,7 +111,7 @@ html,body{overscroll-behavior:none}html.sa{min-height:calc(100% + env(safe-area-
 </style>
 </head>
 <body>
-<header><h1>Aristóteles <span>·</span> filosofía para las noches</h1><span id="version">V1.39</span></header>
+<header><h1>Aristóteles <span>·</span> filosofía para las noches</h1><span id="version">V1.40</span></header>
 <main>
   <section id="acceso" hidden>
     <h2>Acceso</h2>
@@ -141,7 +141,7 @@ var URL='https://qtnqupcfgooazjzkpmtx.supabase.co';
 var KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF0bnF1cGNmZ29vYXpqemtwbXR4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg3Njc5MTMsImV4cCI6MjEwNDM0MzkxM30.Hty-9YdAoscBBi4Ic3nCrY1aZEWU4pIkx3jMNNXhWOw';
 var $=function(id){return document.getElementById(id)};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
-var sb=null,D={},vista='serie',sel=null;
+var sb=null,D={},vista='proyectos',sel=null,proy=null;
 try{sb=window.supabase.createClient(URL,KEY)}catch(e){}
 
 function duracion(txt,cfg){
@@ -157,7 +157,7 @@ function mostrarAcceso(msg){$('acceso').hidden=false;$('app').hidden=true;$('men
 function mostrarApp(){$('acceso').hidden=true;$('app').hidden=false;$('menu').hidden=false;$('act').hidden=false}
 
 async function cargar(){
-  try{var g=JSON.parse(sessionStorage.getItem('war-vista')||'null');if(g){vista=(g.v==='sistema')?'sistema':'serie';sel=g.s||null;sessionStorage.removeItem('war-vista')}}catch(e){}
+  try{var g=JSON.parse(sessionStorage.getItem('war-vista')||'null');if(g){vista=(g.v==='sistema')?'sistema':'proyectos';sel=g.s||null;proy=g.p||(sel?'aristoteles':null);sessionStorage.removeItem('war-vista')}}catch(e){}
   var r=await sb.from('war_docs').select('coleccion,id,datos').not('coleccion','in','(textos,versiones)');
   if(r.error){mostrarAcceso('No se pudieron leer los datos: '+r.error.message);return}
   D={};r.data.forEach(function(x){(D[x.coleccion]=D[x.coleccion]||[]).push(Object.assign({id:x.id},x.datos))});
@@ -168,18 +168,27 @@ function ordenar(a,k){return (a||[]).slice().sort(function(x,y){return (x[k||'or
 function nombreObra(id){var o=(D.obras||[]).filter(function(x){return x.id===id})[0];return o?o.nombre:''}
 
 function menu(){
-  var items=[['serie','Serie Aristóteles']];
+  var items=[['proyectos','Proyectos']];
   $('menu').innerHTML=items.map(function(i){return '<button type="button" data-v="'+i[0]+'" class="'+(vista===i[0]?'on':'')+'">'+i[1]+'</button>'}).join('')+'<button type="button" data-mas="1" class="'+(vista==='sistema'?'on':'')+'">Más</button>';
   $('mas').innerHTML=[['sistema','Sistema']].map(function(i){return '<button type="button" data-v="'+i[0]+'" class="'+(vista===i[0]?'on':'')+'">'+i[1]+'</button>'}).join('');
 }
 
+function vProyectos(){
+  if(proy&&!sel&&!(D.proyectos||[]).some(function(x){return x.id===proy}))proy=null;
+  if(!proy&&!sel){
+    var L=ordenar(D.proyectos),h='<h2>Proyectos</h2>';
+    h+=L.length?L.map(function(p){var n=(D.episodios||[]).length;return '<button type="button" class="tarjeta" data-proy="'+esc(p.id)+'"><b>'+esc(p.nombre)+'</b><span class="mut peq">'+esc(p.descripcion||'')+'</span><span class="mut peq">'+n+(n===1?' episodio':' episodios')+'</span></button>'}).join(''):'<p class="mut">Todavía no hay proyectos.</p>';
+    $('vista').innerHTML=h;return;
+  }
+  vSerie();
+}
 function vSerie(){
   var h='';
   if(sel){
     var e=(D.episodios||[]).filter(function(x){return x.id===sel})[0];
     if(!e){sel=null;return vSerie()}
     var cfg=(D.config||[])[0],d=duracion(e.script||'',cfg);
-    h+='<div class="fila" style="margin-top:0"><button type="button" data-volver="1">Volver a la serie</button></div>';
+    h+='<div class="fila" style="margin-top:0"><button type="button" data-volver="1">Volver al proyecto</button></div>';
     h+='<h2 style="margin-top:1rem">'+esc(e.titulo)+'</h2><p class="mut">'+esc(nombreObra(e.obraId))+' · '+esc(e.status||'')+'</p>';
     h+='<div class="cifras"><div><b>'+d.min.toFixed(1).replace('.',',')+' min</b><span class="mut peq">Duración estimada</span></div><div><b>'+d.palabras+'</b><span class="mut peq">Palabras</span></div></div>';
     h+=verificado(e);
@@ -190,7 +199,8 @@ function vSerie(){
     h+='<h3>Frase final</h3><p>'+esc(e.fraseFinal)+'</p>';
   }else{
     var U=window.WARUI;
-    h+='<h2>Serie Aristóteles</h2>';
+    var pr=(D.proyectos||[]).filter(function(x){return x.id===proy})[0]||{nombre:'Proyecto'};
+    h+='<div class="fila" style="margin-top:0"><button type="button" data-volverp="1">Volver a proyectos</button></div><h2 style="margin-top:1rem">'+esc(pr.nombre)+'</h2>';
     h+=U.grupo('serie','estrategia','Estrategia','',estrategia(),false);
     h+='<div id="s-libros"></div>';
     var eps=ordenar(D.episodios);
@@ -207,15 +217,17 @@ function vSerie(){
 function pintar(){
   menu();window.scrollTo(0,0);
   var el=$('vista');el.onclick=null;el.onchange=null;
-  if(vista==='serie')vSerie();
+  if(vista==='proyectos')vProyectos();
   else if(vista==='sistema'&&window.WARSISTEMA){el.innerHTML='';window.WARSISTEMA.sistema(el)}
-  else{vista='serie';pintar()}
+  else{vista='proyectos';pintar()}
 }
 
 document.addEventListener('click',function(ev){
   var t=ev.target.closest('button');if(!t)return;
   if(t.dataset.mas){var a=$('mas');a.hidden=!a.hidden;$('mas-fondo').hidden=a.hidden;return}
-  if(t.dataset.v){vista=t.dataset.v;sel=null;$('mas').hidden=true;$('mas-fondo').hidden=true;pintar()}
+  if(t.dataset.v){vista=t.dataset.v;sel=null;proy=null;$('mas').hidden=true;$('mas-fondo').hidden=true;pintar()}
+  else if(t.dataset.proy){proy=t.dataset.proy;pintar()}
+  else if(t.dataset.volverp){proy=null;sel=null;pintar()}
   else if(t.dataset.ep){sel=t.dataset.ep;pintar()}
   else if(t.dataset.volver){sel=null;pintar()}
   else if(t.dataset.edg){editarGuion()}
@@ -285,7 +297,7 @@ async function guardarGuion(b){
     e.script=nuevo;e.updatedAt=d.updatedAt;e.editadoUsuario=ahora;pintar();
   }catch(x){b.disabled=false;av.textContent='No se pudo guardar: '+x.message}
 }
-function recargar(){try{sessionStorage.setItem('war-vista',JSON.stringify({v:vista,s:sel}))}catch(e){}location.replace(location.pathname+'?r='+Date.now())}
+function recargar(){try{sessionStorage.setItem('war-vista',JSON.stringify({v:vista,s:sel,p:proy}))}catch(e){}location.replace(location.pathname+'?r='+Date.now())}
 $('act').addEventListener('click',recargar);
 /* Si hay una versión publicada más nueva que la cargada, se recarga sola (una vez por versión). */
 async function comprobarVersion(){try{var t=await (await fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'})).text();var m=t.match(/id="version"[^>]*>(V[\d.]+)</);var actual=(document.getElementById('version')||{}).textContent||'';if(m&&actual&&m[1]!==actual&&sessionStorage.getItem('war-ult')!==m[1]){sessionStorage.setItem('war-ult',m[1]);recargar()}}catch(e){}}
@@ -305,13 +317,13 @@ document.addEventListener('DOMContentLoaded',async function(){
 });
 })();
 </script>
-<script src="js/ui.js?v=1.39"></script>
-<script src="js/libros_nucleo.js?v=1.39"></script>
-<script src="js/libros.js?v=1.39"></script>
-<script src="js/prompts.js?v=1.39"></script>
-<script src="js/suno.js?v=1.39"></script>
-<script src="js/sistema.js?v=1.39"></script>
-<script src="js/reportes.js?v=1.39"></script>
-<script src="js/asistente.js?v=1.39"></script>
+<script src="js/ui.js?v=1.40"></script>
+<script src="js/libros_nucleo.js?v=1.40"></script>
+<script src="js/libros.js?v=1.40"></script>
+<script src="js/prompts.js?v=1.40"></script>
+<script src="js/suno.js?v=1.40"></script>
+<script src="js/sistema.js?v=1.40"></script>
+<script src="js/reportes.js?v=1.40"></script>
+<script src="js/asistente.js?v=1.40"></script>
 </body>
 </html>

@@ -185,20 +185,20 @@
   async function ejecutar(t) {
     var d = t.datos;
     if (t.tipo === 'tarea') {
-      if (t.usarExistente) return { msg: 'Ya existía: «' + t.usarExistente.titulo + '». No se ha creado otra.', vista: 'serie', txt: 'Ver la serie' };
+      if (t.usarExistente) return { msg: 'Ya existía: «' + t.usarExistente.titulo + '». No se ha creado otra.', vista: 'proyectos', txt: 'Ver proyectos' };
       var n = { id: id('t'), titulo: String(d.titulo).trim(), categoria: d.categoria || 'Otros', fecha: d.fecha, estado: 'pendiente', creada: hoy() };
-      await guardarDoc('tareas', n.id, n); enMemoria('tareas', n); return { msg: 'Tarea creada: «' + n.titulo + '» para el ' + fmt(n.fecha) + '.', vista: 'serie', txt: 'Ver la serie', ref: { col: 'tareas', id: n.id } };
+      await guardarDoc('tareas', n.id, n); enMemoria('tareas', n); return { msg: 'Tarea creada: «' + n.titulo + '» para el ' + fmt(n.fecha) + '.', vista: 'proyectos', txt: 'Ver proyectos', ref: { col: 'tareas', id: n.id } };
     }
     if (t.tipo === 'cierre') {
       var ta = (D().tareas || []).filter(function (x) { return x.id === d.tareaId; })[0]; if (!ta) throw new Error('La tarea ya no existe');
-      var nuevo = Object.assign({}, ta, { estado: 'hecha', cerrada: hoy() }); await guardarDoc('tareas', ta.id, nuevo); enMemoria('tareas', nuevo); return { msg: 'Tarea cerrada: «' + ta.titulo + '».', vista: 'serie', txt: 'Ver la serie', ref: { col: 'tareas', id: ta.id } };
+      var nuevo = Object.assign({}, ta, { estado: 'hecha', cerrada: hoy() }); await guardarDoc('tareas', ta.id, nuevo); enMemoria('tareas', nuevo); return { msg: 'Tarea cerrada: «' + ta.titulo + '».', vista: 'proyectos', txt: 'Ver proyectos', ref: { col: 'tareas', id: ta.id } };
     }
     if (t.tipo === 'estado') {
       var ep = (D().episodios || []).filter(function (x) { return x.id === d.episodioId; })[0]; if (!ep) throw new Error('El episodio ya no existe');
-      var e2 = Object.assign({}, ep, { status: d.estado }); await guardarDoc('episodios', ep.id, e2); enMemoria('episodios', e2); return { msg: '«' + ep.titulo + '» pasa a ' + d.estado + '.', vista: 'serie', txt: 'Ver la serie', ref: { col: 'episodios', id: ep.id } };
+      var e2 = Object.assign({}, ep, { status: d.estado }); await guardarDoc('episodios', ep.id, e2); enMemoria('episodios', e2); return { msg: '«' + ep.titulo + '» pasa a ' + d.estado + '.', vista: 'proyectos', txt: 'Ver proyectos', ref: { col: 'episodios', id: ep.id } };
     }
     if (t.tipo === 'nota') {
-      var no = { id: id('n'), texto: String(d.texto).trim(), episodioId: d.episodioId || '', creada: hoy() }; await guardarDoc('notas', no.id, no); enMemoria('notas', no); return { msg: 'Nota guardada.', vista: 'serie', txt: 'Ver la serie', ref: { col: 'notas', id: no.id } };
+      var no = { id: id('n'), texto: String(d.texto).trim(), episodioId: d.episodioId || '', creada: hoy() }; await guardarDoc('notas', no.id, no); enMemoria('notas', no); return { msg: 'Nota guardada.', vista: 'proyectos', txt: 'Ver proyectos', ref: { col: 'notas', id: no.id } };
     }
     if (t.tipo === 'consulta') return { msg: 'Consulta respondida.' };
     throw new Error('Esta petición no se puede ejecutar');
