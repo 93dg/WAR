@@ -9,7 +9,7 @@ Reglas decididas por el usuario corrigiendo pantallas. No son sugerencias: se cu
 - Un campo por línea en los formularios del móvil.
 - Sin tablas en el móvil: tarjetas o filas. Tabla solo con pocos datos a lo ancho.
 - Todo apartado se puede plegar y se recuerda cómo se dejó.
-- Los filtros salen plegados, enseñando solo lo elegido en una pastilla («Plazo 1M»); al abrirla, opciones en línea.
+- Los selectores de opciones (filtros, Con θ / Normal) muestran todas las opciones a la vez, en línea, con la elegida marcada solo con borde; un toque cambia. Nunca una pastilla que al pulsarla abre otras opciones y hace desaparecer la otra.
 - Nada de menús, pestañas o selectores de más. Si una opción equivale a otra, sobra una.
 - En el ordenador se aprovecha el ancho; nunca se ve roto ni estirado.
 
@@ -43,7 +43,7 @@ Reglas decididas por el usuario corrigiendo pantallas. No son sugerencias: se cu
 ## 5. Consistencia (lo más importante)
 - Un mismo objeto se enseña siempre con la misma tarjeta, reutilizando el componente o función.
 - Dentro de un grupo, todas las tarjetas son iguales. Las cabeceras del mismo tipo llevan lo mismo (título, número y total; en ordenador, además, el desglose).
-- Todos los filtros funcionan igual: el mismo componente de pastilla plegable, con las mismas abreviaturas.
+- Todos los filtros funcionan igual: el mismo componente de opciones siempre visibles (WARUI.filtro), con las mismas abreviaturas.
 - Lo que se arregla en una pantalla se arregla en todas las equivalentes antes de darlo por hecho: se piensa para la familia de pantallas.
 - No repetir apartados: un dato vive en un solo sitio y los demás lo leen de ahí.
 - No inventar elementos que no existan en otra pantalla o que no se hayan pedido. Antes de añadir algo a una tarjeta, mirar lo que ya trae y sustituirlo, no dejar los dos.

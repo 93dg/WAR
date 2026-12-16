@@ -1,4 +1,4 @@
-/* WAR · Componentes compartidos (GUIA_DISENO.md): grupo plegable, filtro en pastilla plegable, fila compacta y estado recordado en el servidor. */
+/* WAR · Componentes compartidos (GUIA_DISENO.md): grupo plegable, selector de opciones siempre visibles, fila compacta y estado recordado en el servidor. */
 (function () {
   'use strict';
   var W = window.WAR, esc = W.esc, guardando = null;
@@ -27,12 +27,10 @@
     return '<div class="fil-r' + (cls ? ' ' + cls : '') + '"><span class="t">' + esc(izq) + '</span>' + (der ? '<span class="d' + (cls === 'venc' ? ' venc' : '') + '">' + esc(der) + '</span>' : '') + (accion || '') + '</div>';
   }
   function accion(txt, attrs) { return '<button type="button" class="acc" ' + attrs + '>' + esc(txt) + '</button>'; }
-  /* Filtro plegado: solo la elección en una pastilla; al abrirla, las opciones en línea. */
+  /* Selector de opciones: todas visibles a la vez, la elegida con borde; un toque cambia. Con rótulo a la izquierda. */
   function filtro(sec, k, rotulo, opciones, def) {
-    var v = get(sec, k, def), abierto = !!(W._filAbierto && W._filAbierto === sec + '.' + k);
-    var act = opciones.filter(function (o) { return o[0] === v; })[0] || opciones[0];
-    if (!abierto) return '<div class="fil"><button type="button" class="chip" data-fil="' + esc(sec + '.' + k) + '" aria-expanded="false">' + esc(rotulo) + ' ' + esc(act[1]) + '</button></div>';
-    return '<div class="fil">' + opciones.map(function (o) {
+    var v = get(sec, k, def);
+    return '<div class="fil"><span class="mut peq">' + esc(rotulo) + '</span>' + opciones.map(function (o) {
       return '<button type="button" class="chip' + (o[0] === v ? ' on' : '') + '" data-filv="' + esc(sec + '.' + k) + '" data-v2="' + esc(o[0]) + '" aria-pressed="' + (o[0] === v) + '">' + esc(o[1]) + '</button>';
     }).join('') + '</div>';
   }

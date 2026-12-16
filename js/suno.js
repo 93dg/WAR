@@ -50,8 +50,7 @@
 
   document.addEventListener('click', function (ev) {
     var b = ev.target.closest('button'); if (!b || !host || !host.contains(b)) return;
-    if (b.dataset.fil === 'episodio.theta') { ev.preventDefault(); ev.stopPropagation(); W._filAbierto = 'episodio.theta'; pintar(); return; }
-    if (b.dataset.filv === 'episodio.theta') { ev.preventDefault(); ev.stopPropagation(); W._filAbierto = null; U.set('episodio', 'theta', b.dataset.v2); pintar(); return; }
+    if (b.dataset.filv === 'episodio.theta') { ev.preventDefault(); ev.stopPropagation(); U.set('episodio', 'theta', b.dataset.v2); pintar(); return; }
     if (b.dataset.suno != null) { ev.preventDefault(); ev.stopPropagation(); copiar(host.__partes[+b.dataset.suno], b); return; }
   }, true);
 
