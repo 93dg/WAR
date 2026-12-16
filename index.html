@@ -37,6 +37,9 @@ input:focus,select:focus,textarea:focus,button:focus-visible,a.btn:focus-visible
 .btn,button{font:500 .95rem var(--sans);color:var(--tx);padding:11px 18px;border:1px solid var(--line);border-radius:12px;background:transparent;cursor:pointer;text-decoration:none;display:inline-block}
 .btn.principal{border-color:var(--acc);color:var(--acc)}
 .chip{padding:6px 14px;border-radius:999px;font-size:.85rem;color:var(--mut);white-space:nowrap}
+.chk{width:34px;height:34px;padding:0;border-radius:50%;display:inline-grid;place-items:center;color:var(--mut);opacity:.5}
+.chk.on{border-color:var(--acc);color:var(--acc);box-shadow:0 0 0 1px var(--acc);opacity:1}
+.chk:disabled{cursor:default}
 .chip.on,nav button.on{border-color:var(--acc);color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
 .fila{display:flex;gap:10px;flex-wrap:wrap;margin-top:1rem}
 .fila-sp{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
@@ -111,7 +114,7 @@ html,body{overscroll-behavior:none}html.sa{min-height:calc(100% + env(safe-area-
 </style>
 </head>
 <body>
-<header><h1>Aristóteles <span>·</span> filosofía para las noches</h1><span id="version">V1.41</span></header>
+<header><h1>Aristóteles <span>·</span> filosofía para las noches</h1><span id="version">V1.42</span></header>
 <main>
   <section id="acceso" hidden>
     <h2>Acceso</h2>
@@ -245,7 +248,8 @@ function verificado(e){
   var U=window.WARUI,n=PASOS.filter(function(p){return hecho(e,p[0])}).length;
   return U.grupo('episodio','verificado','Verificado',n+' de '+PASOS.length,PASOS.map(function(p){
     var ok=hecho(e,p[0]);
-    return U.fila(p[1],ok?'Hecho':'Pendiente',p[0]==='tramo'?'':U.accion(ok?'Quitar':'Marcar','data-vf="'+p[0]+'"'),ok?'':'venc');
+    var ico='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+    return '<div class="fil-r"><span class="t">'+esc(p[1])+'</span><button type="button" class="chk'+(ok?' on':'')+'" '+(p[0]==='tramo'?'disabled':'data-vf="'+p[0]+'"')+' aria-pressed="'+ok+'" aria-label="'+esc(p[1])+'">'+ico+'</button></div>';
   }).join(''),true);
 }
 async function alternarVerif(p){
@@ -317,13 +321,13 @@ document.addEventListener('DOMContentLoaded',async function(){
 });
 })();
 </script>
-<script src="js/ui.js?v=1.41"></script>
-<script src="js/libros_nucleo.js?v=1.41"></script>
-<script src="js/libros.js?v=1.41"></script>
-<script src="js/prompts.js?v=1.41"></script>
-<script src="js/suno.js?v=1.41"></script>
-<script src="js/sistema.js?v=1.41"></script>
-<script src="js/reportes.js?v=1.41"></script>
-<script src="js/asistente.js?v=1.41"></script>
+<script src="js/ui.js?v=1.42"></script>
+<script src="js/libros_nucleo.js?v=1.42"></script>
+<script src="js/libros.js?v=1.42"></script>
+<script src="js/prompts.js?v=1.42"></script>
+<script src="js/suno.js?v=1.42"></script>
+<script src="js/sistema.js?v=1.42"></script>
+<script src="js/reportes.js?v=1.42"></script>
+<script src="js/asistente.js?v=1.42"></script>
 </body>
 </html>
