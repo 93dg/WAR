@@ -111,7 +111,7 @@ html,body{overscroll-behavior:none}html.sa{min-height:calc(100% + env(safe-area-
 </style>
 </head>
 <body>
-<header><h1>Aristóteles <span>·</span> filosofía para las noches</h1><span id="version">V1.35</span></header>
+<header><h1>Aristóteles <span>·</span> filosofía para las noches</h1><span id="version">V1.36</span></header>
 <main>
   <section id="acceso" hidden>
     <h2>Acceso</h2>
@@ -232,10 +232,10 @@ async function guardarGuion(b){
     var copia=Object.assign({},e);delete copia.id;
     var r1=await sb.from('war_docs').upsert({coleccion:'versiones',id:e.id+'-antes-'+Date.now().toString(36),datos:copia,actualizado:ahora});
     if(r1.error)throw new Error(r1.error.message);
-    var d=Object.assign({},e,{script:nuevo,updatedAt:Date.now()});delete d.id;
+    var d=Object.assign({},e,{script:nuevo,updatedAt:Date.now(),editadoUsuario:ahora});delete d.id;
     var r2=await sb.from('war_docs').upsert({coleccion:'episodios',id:e.id,datos:d,actualizado:ahora});
     if(r2.error)throw new Error(r2.error.message);
-    e.script=nuevo;e.updatedAt=d.updatedAt;pintar();
+    e.script=nuevo;e.updatedAt=d.updatedAt;e.editadoUsuario=ahora;pintar();
   }catch(x){b.disabled=false;av.textContent='No se pudo guardar: '+x.message}
 }
 function recargar(){try{sessionStorage.setItem('war-vista',JSON.stringify({v:vista,s:sel}))}catch(e){}location.replace(location.pathname+'?r='+Date.now())}
@@ -258,14 +258,14 @@ document.addEventListener('DOMContentLoaded',async function(){
 });
 })();
 </script>
-<script src="js/ui.js?v=1.35"></script>
-<script src="js/libros_nucleo.js?v=1.35"></script>
-<script src="js/libros.js?v=1.35"></script>
-<script src="js/prompts.js?v=1.35"></script>
-<script src="js/suno.js?v=1.35"></script>
-<script src="js/control.js?v=1.35"></script>
-<script src="js/sistema.js?v=1.35"></script>
-<script src="js/reportes.js?v=1.35"></script>
-<script src="js/asistente.js?v=1.35"></script>
+<script src="js/ui.js?v=1.36"></script>
+<script src="js/libros_nucleo.js?v=1.36"></script>
+<script src="js/libros.js?v=1.36"></script>
+<script src="js/prompts.js?v=1.36"></script>
+<script src="js/suno.js?v=1.36"></script>
+<script src="js/control.js?v=1.36"></script>
+<script src="js/sistema.js?v=1.36"></script>
+<script src="js/reportes.js?v=1.36"></script>
+<script src="js/asistente.js?v=1.36"></script>
 </body>
 </html>
