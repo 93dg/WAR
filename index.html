@@ -93,7 +93,6 @@ select{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
 .cifras b{display:block;font-size:1.35rem;font-weight:600}
 .guion{font-family:var(--serif);font-size:1.12rem;line-height:1.75}
 .guion p{margin:1rem 0}
-.pausa{font:.74rem var(--sans);color:var(--acc);white-space:nowrap}
 .barra{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:.9rem}
 .barra i{display:block;height:100%;width:0;background:var(--acc);border-radius:99px;transition:width .25s}
 audio{width:100%;margin-top:.9rem}
@@ -114,7 +113,7 @@ html,body{overscroll-behavior:none}html.sa{min-height:calc(100% + env(safe-area-
 </style>
 </head>
 <body>
-<header><h1>Aristóteles <span>·</span> filosofía para las noches</h1><span id="version">V1.42</span></header>
+<header><h1>Aristóteles <span>·</span> filosofía para las noches</h1><span id="version">V1.43</span></header>
 <main>
   <section id="acceso" hidden>
     <h2>Acceso</h2>
@@ -195,11 +194,8 @@ function vSerie(){
     h+='<h2 style="margin-top:1rem">'+esc(e.titulo)+'</h2><p class="mut">'+esc(nombreObra(e.obraId))+' · '+esc(e.status||'')+'</p>';
     h+='<div class="cifras"><div><b>'+d.min.toFixed(1).replace('.',',')+' min</b><span class="mut peq">Duración estimada</span></div><div><b>'+d.palabras+'</b><span class="mut peq">Palabras</span></div></div>';
     h+=verificado(e);
-    h+='<div id="origen"></div><div id="suno"></div><h3>Idea</h3><p>'+esc(e.idea)+'</p><h3>Pregunta</h3><p>'+esc(e.pregunta)+'</p>';
-    h+='<h3>Guion</h3><div id="guion-box"><div class="guion">'+(e.script||'').split(/\n\s*\n/).map(function(p){
-      return '<p>'+esc(p).replace(/\[pausa(?:\s+(\d+))?\]/g,function(m,n){return ' <span class="pausa">pausa '+(n||3)+' s</span>'})+'</p>'}).join('')+'</div><div class="fila"><button type="button" data-edg="1">Editar guion</button></div></div>';
-    h+='<h3>Para practicar</h3><p>'+esc(e.practica)+'</p>';
-    h+='<h3>Frase final</h3><p>'+esc(e.fraseFinal)+'</p>';
+    h+='<div id="origen"></div><div id="suno"></div>';
+    h+='<div id="guion-box"><div class="fil-r"><span class="t">Guion</span><button type="button" class="acc" data-edg="1">Editar</button></div><div class="guion">'+(e.script||'').split(/\n\s*\n/).map(function(p){return '<p>'+esc(p)+'</p>'}).join('')+'</div></div>';
   }else{
     var U=window.WARUI;
     var pr=(D.proyectos||[]).filter(function(x){return x.id===proy})[0]||{nombre:'Proyecto'};
@@ -285,7 +281,7 @@ function epSel(){return (D.episodios||[]).filter(function(x){return x.id===sel})
 /* Editar el guion en la propia ficha: antes de guardar se deja copia en versiones. */
 function editarGuion(){
   var e=epSel();if(!e)return;
-  $('guion-box').innerHTML='<textarea id="guion-t" rows="22">'+esc(e.script||'')+'</textarea><p class="mut peq">Las marcas [pausa N] se conservan; Suno no las recibe.</p><p id="guion-av" class="mut peq"></p><div class="fila"><button type="button" data-edgs="1">Guardar</button><button type="button" data-edgc="1">Cancelar</button></div>';
+  $('guion-box').innerHTML='<textarea id="guion-t" rows="22">'+esc(e.script||'')+'</textarea><p id="guion-av" class="mut peq"></p><div class="fila"><button type="button" data-edgs="1">Guardar</button><button type="button" data-edgc="1">Cancelar</button></div>';
   $('guion-t').focus();
 }
 async function guardarGuion(b){
@@ -321,13 +317,13 @@ document.addEventListener('DOMContentLoaded',async function(){
 });
 })();
 </script>
-<script src="js/ui.js?v=1.42"></script>
-<script src="js/libros_nucleo.js?v=1.42"></script>
-<script src="js/libros.js?v=1.42"></script>
-<script src="js/prompts.js?v=1.42"></script>
-<script src="js/suno.js?v=1.42"></script>
-<script src="js/sistema.js?v=1.42"></script>
-<script src="js/reportes.js?v=1.42"></script>
-<script src="js/asistente.js?v=1.42"></script>
+<script src="js/ui.js?v=1.43"></script>
+<script src="js/libros_nucleo.js?v=1.43"></script>
+<script src="js/libros.js?v=1.43"></script>
+<script src="js/prompts.js?v=1.43"></script>
+<script src="js/suno.js?v=1.43"></script>
+<script src="js/sistema.js?v=1.43"></script>
+<script src="js/reportes.js?v=1.43"></script>
+<script src="js/asistente.js?v=1.43"></script>
 </body>
 </html>

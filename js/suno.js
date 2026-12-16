@@ -34,8 +34,8 @@
         U.accion('Copiar', 'data-suno="' + i + '"') + '</summary><div class="cuerpo">' + esc(p) + '</div></details>';
     }).join('');
     /* Dos apartados distintos: los estilos (prompts, antiestilo, configuración) y el texto que se pega en Suno. */
-    host.innerHTML = (P ? U.grupo('episodio', 'suno-estilos', 'Estilos de Suno', np + (np === 1 ? ' prompt' : ' prompts'), P.html(), false) : '') +
-      U.grupo('episodio', 'suno-texto', 'Texto para Suno', miles(total) + ' car.', h, true);
+    host.innerHTML = (P ? U.grupo('episodio', 'suno-estilos', 'Estilos', np + (np === 1 ? ' prompt' : ' prompts'), P.html(), false) : '') +
+      U.grupo('episodio', 'suno-texto', 'Texto', miles(total) + ' car.', h, true);
     host.__partes = ps;
   }
 
