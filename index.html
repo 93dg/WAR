@@ -111,7 +111,7 @@ html,body{overscroll-behavior:none}html.sa{min-height:calc(100% + env(safe-area-
 </style>
 </head>
 <body>
-<header><h1>Aristóteles <span>·</span> filosofía para las noches</h1><span id="version">V1.36</span></header>
+<header><h1>Aristóteles <span>·</span> filosofía para las noches</h1><span id="version">V1.37</span></header>
 <main>
   <section id="acceso" hidden>
     <h2>Acceso</h2>
@@ -158,7 +158,7 @@ function mostrarApp(){$('acceso').hidden=true;$('app').hidden=false;$('menu').hi
 
 async function cargar(){
   try{var g=JSON.parse(sessionStorage.getItem('war-vista')||'null');if(g){vista=g.v||vista;sel=g.s||null;sessionStorage.removeItem('war-vista')}}catch(e){}
-  var r=await sb.from('war_docs').select('coleccion,id,datos').neq('coleccion','textos');
+  var r=await sb.from('war_docs').select('coleccion,id,datos').not('coleccion','in','(textos,versiones)');
   if(r.error){mostrarAcceso('No se pudieron leer los datos: '+r.error.message);return}
   D={};r.data.forEach(function(x){(D[x.coleccion]=D[x.coleccion]||[]).push(Object.assign({id:x.id},x.datos))});
   mostrarApp();pintar();comprobarVersion();
@@ -258,14 +258,14 @@ document.addEventListener('DOMContentLoaded',async function(){
 });
 })();
 </script>
-<script src="js/ui.js?v=1.36"></script>
-<script src="js/libros_nucleo.js?v=1.36"></script>
-<script src="js/libros.js?v=1.36"></script>
-<script src="js/prompts.js?v=1.36"></script>
-<script src="js/suno.js?v=1.36"></script>
-<script src="js/control.js?v=1.36"></script>
-<script src="js/sistema.js?v=1.36"></script>
-<script src="js/reportes.js?v=1.36"></script>
-<script src="js/asistente.js?v=1.36"></script>
+<script src="js/ui.js?v=1.37"></script>
+<script src="js/libros_nucleo.js?v=1.37"></script>
+<script src="js/libros.js?v=1.37"></script>
+<script src="js/prompts.js?v=1.37"></script>
+<script src="js/suno.js?v=1.37"></script>
+<script src="js/control.js?v=1.37"></script>
+<script src="js/sistema.js?v=1.37"></script>
+<script src="js/reportes.js?v=1.37"></script>
+<script src="js/asistente.js?v=1.37"></script>
 </body>
 </html>
